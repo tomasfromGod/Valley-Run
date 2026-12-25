@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <meta name="theme-color" content="#4fb3e8" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <title>Valley Run</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@600;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <div id="app">
+      <canvas id="game-canvas"></canvas>
+
+      <!-- ===== HUD ===== -->
+      <div id="hud" class="screen hidden">
+        <div class="hud-top">
+          <div class="hud-score">
+            <div class="hud-label">SCORE</div>
+            <div class="hud-value" id="hud-score">0</div>
+            <div class="hud-mult" id="hud-mult">x1</div>
+          </div>
+          <div class="hud-center">
+            <div class="hud-distance" id="hud-distance">0 m</div>
+          </div>
+          <div class="hud-right">
+            <div class="hud-coins"><span class="coin-icon"></span><span id="hud-coins">0</span></div>
+            <button class="icon-btn" id="btn-pause" aria-label="Pause">
+              <svg viewBox="0 0 24 24" width="22" height="22"><rect x="5" y="4" width="5" height="16" rx="1.5" fill="currentColor"/><rect x="14" y="4" width="5" height="16" rx="1.5" fill="currentColor"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="hud-powerups" id="hud-powerups"></div>
+        <div class="hud-toast" id="hud-toast"></div>
+        <div id="hud-hint" class="hud-hint">Swipe or use arrow keys to dodge</div>
+      </div>
+
+      <!-- ===== MAIN MENU ===== -->
+      <div id="menu" class="screen">
+        <div class="menu-top">
+          <div class="stat-pill"><span class="coin-icon"></span><span id="menu-coins">0</span></div>
+          <div class="stat-pill trophy"><span class="trophy-icon">★</span><span id="menu-best">0</span></div>
+        </div>
+        <div class="title-wrap">
+          <h1 class="title">Valley<span>Run</span></h1>
+          <p class="subtitle">An endless adventure through the Emerald Valley</p>
+        </div>
+        <div class="menu-buttons">
+          <button class="btn primary big" id="btn-play">PLAY</button>
+          <div class="menu-row">
+            <button class="btn" id="btn-shop">SHOP</button>
+            <button class="btn" id="btn-missions">MISSIONS</button>
+            <button class="btn" id="btn-settings">SETTINGS</button>
+          </div>
+        </div>
+        <div class="menu-bottom">
+          <span class="hint-key">← → dodge</span>
+          <span class="hint-key">↑ / Space jump</span>
+          <span class="hint-key">↓ slide</span>
+        </div>
+      </div>
+
+      <!-- ===== PAUSE ===== -->
+      <div id="pause" class="screen modal hidden">
+        <div class="panel">
+          <h2>Paused</h2>
+          <div class="panel-stats">
+            <div><span>Score</span><strong id="pause-score">0</strong></div>
+            <div><span>Coins</span><strong id="pause-coins">0</strong></div>
+          </div>
+          <button class="btn primary" id="btn-resume">RESUME</button>
+          <button class="btn" id="btn-restart">RESTART</button>
+          <button class="btn ghost" id="btn-quit">MAIN MENU</button>
+        </div>
+      </div>
+
+      <!-- ===== GAME OVER ===== -->
+      <div id="gameover" class="screen modal hidden">
+        <div class="panel">
+          <div class="record-badge hidden" id="record-badge">NEW RECORD!</div>
+          <h2 id="gameover-title">Run Over</h2>
+          <div class="score-big" id="go-score">0</div>
+          <div class="panel-stats">
+            <div><span>Distance</span><strong id="go-distance">0 m</strong></div>
+            <div><span>Coins</span><strong id="go-coins">0</strong></div>
+            <div><span>Best</span><strong id="go-best">0</strong></div>
+          </div>
+          <div class="mission-updates" id="go-missions"></div>
+          <button class="btn gold" id="btn-continue"><span>CONTINUE</span><small id="continue-cost">500 coins</small></button>
+          <button class="btn primary" id="btn-retry">RUN AGAIN</button>
+          <button class="btn ghost" id="btn-gomenu">MAIN MENU</button>
+        </div>
+      </div>
+
+      <!-- ===== SHOP ===== -->
+      <div id="shop" class="screen modal hidden">
+        <div class="panel wide">
+          <div class="panel-header">
+            <h2>Shop</h2>
+            <div class="stat-pill"><span class="coin-icon"></span><span id="shop-coins">0</span></div>
+          </div>
+          <div class="tabs">
+            <button class="tab active" data-tab="upgrades">Power-ups</button>
+            <button class="tab" data-tab="characters">Characters</button>
+          </div>
+          <div class="tab-content" id="shop-upgrades"></div>
+          <div class="tab-content hidden" id="shop-characters"></div>
+          <button class="btn ghost" id="btn-shop-close">BACK</button>
+        </div>
+      </div>
+
+      <!-- ===== MISSIONS ===== -->
+      <div id="missions" class="screen modal hidden">
+        <div class="panel wide">
+          <div class="panel-header">
+            <h2>Missions</h2>
+            <div class="stat-pill trophy"><span>Multiplier</span><span id="missions-mult">x1</span></div>
+          </div>
+          <p class="panel-sub">Complete all three to raise your score multiplier.</p>
+          <div id="missions-list" class="missions-list"></div>
+          <button class="btn ghost" id="btn-missions-close">BACK</button>
+        </div>
+      </div>
+
+      <!-- ===== SETTINGS ===== -->
+      <div id="settings" class="screen modal hidden">
+        <div class="panel">
+          <h2>Settings</h2>
+          <label class="toggle-row"><span>Sound effects</span><input type="checkbox" id="opt-sfx" checked /><span class="switch"></span></label>
+          <label class="toggle-row"><span>Music</span><input type="checkbox" id="opt-music" checked /><span class="switch"></span></label>
+          <label class="toggle-row"><span>Shadows</span><input type="checkbox" id="opt-shadows" checked /><span class="switch"></span></label>
+          <label class="toggle-row"><span>Camera shake</span><input type="checkbox" id="opt-shake" checked /><span class="switch"></span></label>
+          <button class="btn ghost danger" id="btn-reset-save">RESET PROGRESS</button>
+          <button class="btn ghost" id="btn-settings-close">BACK</button>
+        </div>
+      </div>
+
+      <!-- ===== LOADING ===== -->
+      <div id="loading" class="screen loading">
+        <div class="loader-logo">Valley<span>Run</span></div>
+        <div class="loader-bar"><div class="loader-fill"></div></div>
+      </div>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
